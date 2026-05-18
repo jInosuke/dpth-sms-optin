@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DPTH — Operational SMS Alerts | Owner Opt-In</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --dusty-rose: #C4A59A;
+      --warm-sand: #D4C4B0;
+      --soft-ivory: #F5F0E8;
+      --charcoal: #2C2C2A;
+      --muted-clay: #9E8B7D;
+      --accent-line: #B8A090;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--charcoal);
+      color: var(--soft-ivory);
+      font-family: 'DM Mono', monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Grain overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.6;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 80px 32px 60px;
+    }
+
+    /* Header mark */
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 72px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 0.1s;
+    }
+
+    .brand-mark .wordmark {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 0.35em;
+      color: var(--muted-clay);
+      text-transform: uppercase;
+    }
+
+    .brand-mark .dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--dusty-rose);
+    }
+
+    /* Decorative top line */
+    .top-rule {
+      width: 48px;
+      height: 1px;
+      background: var(--dusty-rose);
+      margin-bottom: 48px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 0.2s;
+    }
+
+    /* Main headline */
+    .headline {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(48px, 8vw, 72px);
+      font-weight: 300;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      color: var(--soft-ivory);
+      margin-bottom: 8px;
+      opacity: 0;
+      animation: fadeUp 0.9s ease forwards 0.3s;
+    }
+
+    .headline em {
+      font-style: italic;
+      color: var(--dusty-rose);
+    }
+
+    .subheadline {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(20px, 3vw, 26px);
+      font-weight: 300;
+      font-style: italic;
+      color: var(--warm-sand);
+      margin-bottom: 56px;
+      opacity: 0;
+      animation: fadeUp 0.9s ease forwards 0.4s;
+    }
+
+    /* Info block */
+    .info-block {
+      border-left: 1px solid var(--accent-line);
+      padding-left: 24px;
+      margin-bottom: 48px;
+      opacity: 0;
+      animation: fadeUp 0.9s ease forwards 0.5s;
+    }
+
+    .info-block p {
+      font-size: 13px;
+      font-weight: 300;
+      line-height: 1.8;
+      color: var(--warm-sand);
+      margin-bottom: 16px;
+    }
+
+    .info-block p:last-child { margin-bottom: 0; }
+
+    /* Details grid */
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--accent-line);
+      border: 1px solid var(--accent-line);
+      margin-bottom: 56px;
+      opacity: 0;
+      animation: fadeUp 0.9s ease forwards 0.6s;
+    }
+
+    .detail-cell {
+      background: var(--charcoal);
+      padding: 20px 24px;
+    }
+
+    .detail-cell .label {
+      font-size: 9px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--muted-clay);
+      margin-bottom: 8px;
+    }
+
+    .detail-cell .value {
+      font-size: 13px;
+      color: var(--soft-ivory);
+      line-height: 1.5;
+    }
+
+    /* Consent box */
+    .consent-box {
+      background: rgba(196, 165, 154, 0.06);
+      border: 1px solid var(--dusty-rose);
+      padding: 32px;
+      margin-bottom: 40px;
+      opacity: 0;
+      animation: fadeUp 0.9s ease forwards 0.7s;
+    }
+
+    .consent-box .consent-label {
+      font-size: 9px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--dusty-rose);
+      margin-bottom: 16px;
+    }
+
+    .consent-box p {
+      font-size: 13px;
+      line-height: 1.9;
+      color: var(--warm-sand);
+      font-weight: 300;
+    }
+
+    /* Opt-in confirmation badge */
+    .confirmed-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(196, 165, 154, 0.1);
+      border: 1px solid var(--accent-line);
+      padding: 12px 20px;
+      margin-bottom: 56px;
+      opacity: 0;
+      animation: fadeUp 0.9s ease forwards 0.8s;
+    }
+
+    .confirmed-badge .check {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--dusty-rose);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      color: var(--charcoal);
+      flex-shrink: 0;
+    }
+
+    .confirmed-badge span {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--warm-sand);
+    }
+
+    /* Sample message preview */
+    .sample-section {
+      margin-bottom: 56px;
+      opacity: 0;
+      animation: fadeUp 0.9s ease forwards 0.9s;
+    }
+
+    .section-label {
+      font-size: 9px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--muted-clay);
+      margin-bottom: 20px;
+    }
+
+    .sms-bubble {
+      background: rgba(212, 196, 176, 0.08);
+      border: 1px solid rgba(212, 196, 176, 0.2);
+      border-radius: 2px;
+      padding: 20px 24px;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--soft-ivory);
+      font-weight: 300;
+      position: relative;
+    }
+
+    .sms-bubble::before {
+      content: 'SMS PREVIEW';
+      position: absolute;
+      top: -9px;
+      left: 16px;
+      background: var(--charcoal);
+      padding: 0 8px;
+      font-size: 8px;
+      letter-spacing: 0.25em;
+      color: var(--muted-clay);
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid rgba(158, 139, 125, 0.3);
+      padding-top: 32px;
+      opacity: 0;
+      animation: fadeUp 0.9s ease forwards 1s;
+    }
+
+    .footer p {
+      font-size: 11px;
+      color: var(--muted-clay);
+      line-height: 1.7;
+      margin-bottom: 8px;
+    }
+
+    .footer a {
+      color: var(--dusty-rose);
+      text-decoration: none;
+    }
+
+    .footer a:hover { text-decoration: underline; }
+
+    .footer .footer-brand {
+      margin-top: 24px;
+      font-size: 9px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(158, 139, 125, 0.5);
+    }
+
+    /* Decorative corner element */
+    .corner-mark {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      width: 32px;
+      height: 32px;
+      border-right: 1px solid var(--dusty-rose);
+      border-bottom: 1px solid var(--dusty-rose);
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 520px) {
+      .details-grid { grid-template-columns: 1fr; }
+      .container { padding: 48px 20px 48px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <div class="brand-mark">
+      <span class="wordmark">DPTH — Depth Over Surface</span>
+      <div class="dot"></div>
+      <span class="wordmark">Atlanta, GA</span>
+    </div>
+
+    <div class="top-rule"></div>
+
+    <h1 class="headline">Operational<br /><em>SMS Alerts</em></h1>
+    <p class="subheadline">Owner Opt-In Declaration</p>
+
+    <div class="info-block">
+      <p>
+        DPTH (Depth Over Surface) is a web design and digital strategy agency based in Atlanta, Georgia.
+        This page documents the owner's explicit consent to receive automated operational SMS alerts
+        from the DPTH Content Machine — an internal AI agent system.
+      </p>
+      <p>
+        These messages are strictly operational in nature. No third parties receive messages.
+        No marketing content is distributed via this system.
+      </p>
+    </div>
+
+    <div class="details-grid">
+      <div class="detail-cell">
+        <div class="label">Recipient</div>
+        <div class="value">Akeem Johnson<br />Founder & CEO, DPTH</div>
+      </div>
+      <div class="detail-cell">
+        <div class="label">Message Type</div>
+        <div class="value">Internal Operational<br />Notifications Only</div>
+      </div>
+      <div class="detail-cell">
+        <div class="label">Delivery Window</div>
+        <div class="value">5:15 AM daily<br />+ event-triggered alerts</div>
+      </div>
+      <div class="detail-cell">
+        <div class="label">Est. Monthly Volume</div>
+        <div class="value">~100 messages<br />Single recipient</div>
+      </div>
+      <div class="detail-cell">
+        <div class="label">Brands Covered</div>
+        <div class="value">DPTH · Epic Win Comics<br />Efficiency Architect</div>
+      </div>
+      <div class="detail-cell">
+        <div class="label">System</div>
+        <div class="value">DPTH Content Machine<br />v2 — ClickUp Edition</div>
+      </div>
+    </div>
+
+    <div class="consent-box">
+      <div class="consent-label">Opt-In Consent Statement</div>
+      <p>
+        I, Akeem Johnson, Founder and CEO of DPTH (Depth Over Surface), hereby confirm that I have
+        explicitly opted in to receive automated SMS notifications from the DPTH Content Machine
+        system via Twilio toll-free messaging. These messages are delivered exclusively to my personal
+        phone number and contain operational data including: daily content schedules, ClickUp task
+        summaries, AI agent status updates, and inbox counts across three brand properties.
+        No marketing messages are sent. I may opt out at any time by replying STOP.
+      </p>
+    </div>
+
+    <div class="confirmed-badge">
+      <div class="check">✓</div>
+      <span>Consent confirmed — Owner opt-in on record</span>
+    </div>
+
+    <div class="sample-section">
+      <div class="section-label">Sample Message Format</div>
+      <div class="sms-bubble">
+        🧠 DPTH Briefing | 5:15 AM<br />
+        Maker Focus: Build SchedulerAgent<br />
+        Live Today: DPTH (2 posts) · EWC (1) · EA (2)<br />
+        Inbox: 3 pending · ClickUp: 5 needs review<br />
+        Reply STOP to unsubscribe.
+      </div>
+    </div>
+
+    <div class="footer">
+      <p>To opt out at any time, reply <strong>STOP</strong> to any message. For help, reply <strong>HELP</strong>.</p>
+      <p>Message frequency varies. Standard message and data rates may apply.</p>
+      <p>Questions? Contact <a href="mailto:digisparkz@gmail.com">digisparkz@gmail.com</a></p>
+      <div class="footer-brand">DPTH OS · Content Machine v2 · Built for Akeem · Atlanta, GA</div>
+    </div>
+
+  </div>
+
+  <div class="corner-mark"></div>
+
+</body>
+</html>
